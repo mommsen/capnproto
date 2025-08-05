@@ -828,7 +828,7 @@ SmallArrayBuilder<T, smallSize>::SmallArrayBuilder(size_t size)
 namespace _ {  // private
 
 template <typename T>
-struct Allocate_ {
+struct AllocateConstructorHelper {
   static void construct(void* ptr) {
     kj::ctor(*reinterpret_cast<T*>(ptr));
   }
@@ -840,10 +840,10 @@ T* HeapArrayDisposer::allocate(size_t count) {
     return reinterpret_cast<T*>(allocateImpl(sizeof(T), count, count, nullptr, nullptr));
   } else if (KJ_HAS_NOTHROW_CONSTRUCTOR(T)) {
     return reinterpret_cast<T*>(allocateImpl(
-      sizeof(T), count, count, &Allocate_<T>::construct, nullptr));
+      sizeof(T), count, count, &AllocateConstructorHelper<T>::construct, nullptr));
   } else {
     return reinterpret_cast<T*>(allocateImpl(
-      sizeof(T), count, count, &Allocate_<T>::construct, &Dispose_<T>::destruct));
+      sizeof(T), count, count, &AllocateConstructorHelper<T>::construct, &Dispose_<T>::destruct));
   }
 }
 
@@ -859,10 +859,10 @@ T* SmallArrayDisposer::allocate(void* firstElement, size_t count) {
     return reinterpret_cast<T*>(allocateImpl(firstElement, sizeof(T), count, count, nullptr, nullptr));
   } else if (KJ_HAS_NOTHROW_CONSTRUCTOR(T)) {
     return reinterpret_cast<T*>(allocateImpl(firstElement,
-      sizeof(T), count, count, &Allocate_<T>::construct, nullptr));
+      sizeof(T), count, count, &AllocateConstructorHelper<T>::construct, nullptr));
   } else {
     return reinterpret_cast<T*>(allocateImpl(firstElement,
-      sizeof(T), count, count, &Allocate_<T>::construct, &Dispose_<T>::destruct));
+      sizeof(T), count, count, &AllocateConstructorHelper<T>::construct, &Dispose_<T>::destruct));
   }
 }
 
