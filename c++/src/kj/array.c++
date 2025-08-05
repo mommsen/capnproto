@@ -70,9 +70,9 @@ struct AutoDeleter {
 
 namespace {
 
-void allocateImplImpl(void* firstElement, size_t elementSize, size_t elementCount,
-                       void (*constructElement)(void*),
-                       void (*destroyElement)(void*)) {
+void exceptionSafeArrayAllocate(void* firstElement, size_t elementSize, size_t elementCount,
+                                void (*constructElement)(void*),
+                                void (*destroyElement)(void*)) {
   if (constructElement == nullptr) {
     // Nothing to do.
   } else if (destroyElement == nullptr) {
@@ -95,7 +95,8 @@ void* HeapArrayDisposer::allocateImpl(size_t elementSize, size_t elementCount, s
                                       void (*constructElement)(void*),
                                       void (*destroyElement)(void*)) {
   AutoDeleter result(operator new(elementSize * capacity));
-  allocateImplImpl(result.ptr, elementSize, elementCount, constructElement, destroyElement);
+  exceptionSafeArrayAllocate(
+      result.ptr, elementSize, elementCount, constructElement, destroyElement);
   return result.release();
 }
 
@@ -117,7 +118,8 @@ void* SmallArrayDisposer::allocateImpl(
     void* firstElement, size_t elementSize, size_t elementCount, size_t capacity,
     void (*constructElement)(void*),
     void (*destroyElement)(void*)) {
-  allocateImplImpl(firstElement, elementSize, elementCount, constructElement, destroyElement);
+  exceptionSafeArrayAllocate(
+      firstElement, elementSize, elementCount, constructElement, destroyElement);
   return firstElement;
 }
 
