@@ -318,6 +318,8 @@ private:
                            size_t capacity, void (*destroyElement)(void*)) const override;
 };
 
+// ArrayDisposer used by SmallArray in the case that the array fits into the inlined buffer and so
+// does not require a heap allocation.
 class SmallArrayDisposer: public ArrayDisposer {
 public:
   template <typename T>
